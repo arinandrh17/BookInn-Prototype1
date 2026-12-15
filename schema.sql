@@ -1,0 +1,12 @@
+CREATE DATABASE IF NOT EXISTS bookinn CHARACTER SET utf8mb4; USE bookinn;
+CREATE TABLE users(id INT AUTO_INCREMENT PRIMARY KEY, staff VARCHAR(30) UNIQUE, name VARCHAR(100), email VARCHAR(150) UNIQUE, password VARCHAR(255), role ENUM('staff','admin','super') NOT NULL, active BOOLEAN DEFAULT 1);
+CREATE TABLE units(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100), location VARCHAR(100), type VARCHAR(80), pax INT, rate DECIMAL(10,2), status VARCHAR(30) DEFAULT 'Active', amenities TEXT);
+CREATE TABLE bookings(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT REFERENCES users(id),unit_id INT REFERENCES units(id), start_date DATE,end_date DATE,guests INT, amount DECIMAL(10,2),status VARCHAR(30) DEFAULT 'Pending',payment VARCHAR(30) DEFAULT 'Pending',created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,reason TEXT);
+CREATE TABLE blocks(id INT AUTO_INCREMENT PRIMARY KEY,unit_id INT REFERENCES units(id),start_date DATE,end_date DATE,reason TEXT);
+CREATE TABLE blacklist(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT REFERENCES users(id),reason TEXT,until_date DATE NULL);
+CREATE TABLE complaints(id INT AUTO_INCREMENT PRIMARY KEY,booking_id INT REFERENCES bookings(id),category VARCHAR(80),subject VARCHAR(150),description TEXT,status VARCHAR(30) DEFAULT 'Open',created TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE messages(id INT AUTO_INCREMENT PRIMARY KEY,complaint_id INT REFERENCES complaints(id),user_id INT REFERENCES users(id),body TEXT,created TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE audit(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT,action VARCHAR(100),detail TEXT,created TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE settings(id INT PRIMARY KEY,terms TEXT,version INT DEFAULT 1);
+INSERT INTO settings VALUES(1,'Payment within 24 hours. Maximum three bookings per accommodation per year. No overlapping stays. Reservations open three months ahead. Paid bookings may change dates or location without changing length or total price. Staff cancellations are not refunded; admin cancellations are refundable.',1);
+INSERT INTO units(name,location,type,pax,rate,amenities) VALUES ('Sunrise Apt 3A','Penang','Apartment',4,80,'Kitchen, Wi-Fi'),('Harbour View 12-05','Melaka','Apartment',6,100,'Parking, kitchen'),('Bayview Apt 7','Langkawi','Apartment',4,90,'Wi-Fi, air conditioning'),('Staff Quarters B2','Kuantan','Staff quarters',4,60,'Parking'),('Hilltop Bungalow','Cameron Highlands','Landed property',8,150,'Kitchen, garden');
